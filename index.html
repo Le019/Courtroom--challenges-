@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Courtroom Challenge: Contract Law Game</title>
+<meta name="description" content="Play judge in five classic contract law cases. A free game for law students.">
+<style>
+:root{--bg:#f3ede6;--card:#fffdfa;--ink:#2b1a14;--wood:#7a3e22;--ok:#236b45;--no:#a3273a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d120e;--card:#2c1c15;--ink:#f4e8de;--wood:#e3a27b;--ok:#82d6a8;--no:#ff98a6}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,serif}
+main{max-width:34rem;margin:0 auto;padding:1.2rem}
+header{text-align:center;border-bottom:6px double var(--wood);padding-bottom:.6rem}
+h1{margin:0;color:var(--wood);font-size:2rem}
+h2{font-size:1.3rem;margin-bottom:.3rem}
+.side{background:var(--card);border-left:5px solid var(--wood);padding:.1rem 1rem;margin:.8rem 0}
+button{display:block;width:100%;margin-top:.7rem;padding:.8rem;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--wood);border-radius:4px}
+button:disabled{opacity:.6}
+button.picked{opacity:1;border-width:5px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Courtroom Challenge</h1><div>You are the judge. Hear both sides, then give your verdict.</div></header>
+<div id="box" aria-live="polite"></div>
+</main>
+<script>
+const C=[
+["The smoke ball reward","I used your smoke ball as directed and still caught influenza. Pay the £100 your advertisement promised.","It was only advertising talk. Nobody sent us an acceptance.",true,"Carlill v Carbolic Smoke Ball Co (1893)","The advertisement was a general offer, and performing its conditions was acceptance. The money deposited in a bank showed the company meant it."],
+["The minor’s mortgage","I lent money against this mortgage. Enforce it, or make him repay me.","I was a minor when I signed, and the lender’s agent knew it.",false,"Mohori Bibee v Dharmodas Ghose (1903)","A minor’s agreement is void from the start, so the lender could neither enforce it nor recover the money."],
+["The monthly allowance","My husband promised me £30 a month while he worked abroad. He stopped paying.","That was a family arrangement. We never meant to go to court over it.",false,"Balfour v Balfour (1919)","Domestic arrangements between spouses living together are presumed to carry no intention to create legal relations."],
+["The unpaid annuity","My sister gave you her estate on condition that you pay me yearly. You promised, then stopped.","You gave me nothing. The estate came from her, not from you.",true,"Chinnaya v Ramayya (1882)","In India, consideration may move from the promisee or any other person (Section 2(d))."],
+["The late mill shaft","Your delay in carrying our broken shaft kept the mill shut. Pay our lost profits.","We were never told the mill would stop without it.",false,"Hadley v Baxendale (1854)","Only losses arising naturally, or within both parties’ contemplation when contracting, are recoverable. Section 73 follows a similar rule. The verdict here is on the lost profits."]
+];
+let i=0,score=0,lives=3,pts=0,streak=0;const box=document.getElementById('box');
+function add(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e}
+function side(who,text){const d=add('div','','side');const p=document.createElement('p');p.textContent=who+' says: “'+text+'”';d.append(p)}
+function show(){
+ box.textContent='';
+ if(i===C.length||!lives){
+  add('h2',!lives?'Removed from the bench':score===5?'Chief Justice':'District Judge');
+  add('p','You scored '+pts+' points and matched the court in '+score+' cases.');
+  add('button','Play again').onclick=()=>{i=score=pts=streak=0;lives=3;show()};return}
+ const hud=add('h2','');const draw=()=>hud.textContent='⚖️ '+'❤️'.repeat(lives)+'  '+pts+' points  🔥 '+streak;draw();
+ const [t,a,b,win,name,why]=C[i];
+ add('h2','Case '+(i+1)+' of 5: '+t);side('Claimant',a);side('Defendant',b);
+ const bs=[true,false].map(v=>{const btn=add('button',v?'Rule for the claimant':'Rule for the defendant');btn.onclick=()=>{
+  bs.forEach(x=>x.disabled=true);btn.className='picked';const ok=v===win;if(ok){score++;streak++;pts+=100*streak}else{lives--;streak=0}draw();
+  add('h2','🔨 Order! Order!');
+  add('h2',ok?'You agree with the court':'The court ruled differently',ok?'ok':'no');
+  add('p',name+': the '+(win?'claimant':'defendant')+' won. '+why);
+  const n=add('button',i===4||!lives?'See my rank':'Next case');n.onclick=()=>{i++;show();scrollTo(0,0)};n.focus()};return btn});
+}
+function intro(){
+ add('h2','Take your seat, Judge');
+ add('p','You have 3 lives. A wrong verdict costs one. Correct verdicts in a row earn bigger points.');
+ add('button','Start the trial').onclick=show;
+}
+intro();
+</script>
+</body>
+</html>
